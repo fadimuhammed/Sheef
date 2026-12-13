@@ -753,7 +753,7 @@ function viewDetail(L) {
     <span class="lbl">Items (prices at time of sale)</span>
     ${o.lines.map(l => `<div class="rline"><div class="nm">${l.qty} × ${esc(l.name)}${l.variant && l.variant !== fmt(l.unitMils) ? ` <small style="display:inline">${esc(l.variant)}</small>` : ''}<small class="num">${fmt(l.unitMils)} each</small></div><span class="lt num">${fmt(l.totalMils)}</span></div>`).join('')}
     <div class="totalrow"><span class="sub">Total</span><b class="num">${kwd(o.totalMils)}</b></div>`;
-  return sheetWrap('Order #' + pad(o.no), body, '');
+  return sheetWrap('Order #' + pad(o.no), body, `<button class="btn btn-danger" data-act="deleteOrder" data-id="${o.id}">Delete order</button>`);
 }
 
 /* menu manager */
@@ -993,6 +993,15 @@ const A = {
   editOrder(el) { editOrder(el.dataset.id); },
   completeOrder(el) { completeOrder(el.dataset.id); },
   cancelOrder(el) { cancelOrder(el.dataset.id); },
+  async deleteOrder(el) {
+    const o = S.orders.find(x => x.id === el.dataset.id); if (!o) return;
+    const yes = await confirmDlg({ title: `Delete order #${pad(o.no)}?`, msg: o.status === 'completed' ? 'This permanently removes the order and its sale from all history and analytics. It cannot be undone.' : 'This permanently removes the order from history. It cannot be undone.', ok: 'Delete order', danger: true });
+    if (!yes) return;
+    try { await dbDel('orders', o.id); } catch (e) { toast('Could not delete: ' + e.message); return; }
+    S.orders = S.orders.filter(x => x.id !== o.id);
+    await closeTo(0);
+    toast(`Order #${pad(o.no)} deleted`);
+  },
   detail(el) { pushLayer('detail', { id: el.dataset.id }); },
   histTab(el) { S.histTab = el.dataset.v; S.histLimit = 50; render(); },
   histMore() { S.histLimit += 50; render(); },
