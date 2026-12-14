@@ -20,8 +20,9 @@
 html,body{height:100%;margin:0;background:#E3EAE6;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.35;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer}
 input,select{font:inherit;color:inherit}
-#app{position:relative;height:100%;height:100dvh;max-width:560px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.04)}
-.page{flex:1;overflow-y:auto;padding:16px 16px 28px;-webkit-overflow-scrolling:touch}
+#app{position:relative;height:100%;height:100dvh;max-width:560px;margin:0 auto;background:#F2F7FA;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.04)}
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(440px 320px at 108% -4%,rgba(16,191,196,.36),transparent 70%),radial-gradient(360px 300px at 72% 2%,rgba(0,214,90,.15),transparent 70%),radial-gradient(380px 300px at -12% 0%,rgba(37,43,255,.10),transparent 70%),radial-gradient(420px 320px at 112% 100%,rgba(16,191,196,.20),transparent 70%)}
+.page{flex:1;overflow-y:auto;padding:16px 16px 116px;-webkit-overflow-scrolling:touch;position:relative;z-index:1}
 h1,h2,h3{font-family:var(--serif);margin:0;font-weight:800;letter-spacing:-.02em}
 h1{font-size:28px}
 h2{font-size:20px}
@@ -32,15 +33,12 @@ p{margin:0}
 .num{font-variant-numeric:tabular-nums}
 
 /* nav */
-.nav{display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:end;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);flex:none}
-.nav button{background:none;border:0;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted);position:relative}
+.nav{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10;height:68px;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.95);border-radius:26px;box-shadow:0 10px 32px rgba(15,23,42,.14)}
+.nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:#667085;position:relative;border-radius:26px}
 .nav button.on{color:var(--brand)}
+.nav button.on::after{content:"";position:absolute;bottom:5px;width:34px;height:3px;border-radius:2px;background:var(--brand)}
 .nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.nav .newbtn{justify-content:flex-start;padding-top:0}
-.nav .newbtn span.fab{width:60px;height:60px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-18px;box-shadow:0 4px 14px rgba(37,43,255,.38)}
-.nav .newbtn span.fab svg{width:30px;height:30px;stroke-width:2.6}
-.nav .newbtn small{font-size:12px;color:var(--brand);margin-top:3px}
-.badge-dot{position:absolute;top:8px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px}
+.badge-dot{font-style:normal;position:absolute;top:7px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--brand);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px}
 
 /* buttons */
 .btn{min-height:48px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
@@ -59,7 +57,7 @@ p{margin:0}
 .iconbtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* cards & chips */
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card{background:rgba(255,255,255,.76);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(255,255,255,.95);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 8px 28px rgba(37,43,255,.07),0 1px 3px rgba(15,23,42,.05)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .stat b{display:block;font-family:var(--serif);font-size:22px;line-height:1.1;color:var(--brand)}
@@ -71,7 +69,7 @@ p{margin:0}
 .pill.take{background:var(--teal-soft);color:#0A6C70}
 .pill.cash{background:var(--ok-soft);color:var(--ok)}
 .pill.credit{background:var(--warn-soft);color:var(--warn)}
-.pill.pending{background:var(--warn-soft);color:var(--warn)}
+.pill.pending{background:#E1E3FF;color:#252BFF}
 .pill.completed{background:var(--ok-soft);color:var(--ok)}
 .pill.cancelled{background:var(--danger-soft);color:var(--danger)}
 .pill.hidden{background:var(--grey-soft);color:var(--muted)}
@@ -79,7 +77,7 @@ p{margin:0}
 .empty b{display:block;color:var(--ink);font-family:var(--serif);font-size:18px;margin-bottom:4px}
 
 /* order card */
-.ocard{border-left:6px solid #F0B429}
+.ocard{border-left:6px solid var(--brand)}
 .ocard .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ocard .no{font-family:var(--serif);font-weight:700;font-size:22px;margin-right:2px}
 .ocard .when{margin-left:auto;font-size:13px;color:var(--muted);text-align:right}
@@ -236,9 +234,69 @@ table.t tr.sum td{font-weight:800;border-top:2px solid var(--line);border-bottom
 .scrollx{overflow-x:auto}
 details summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--muted);cursor:pointer}
 .moreitem{display:flex;gap:8px;flex-wrap:wrap}
-.toast{position:absolute;left:12px;right:12px;bottom:calc(var(--nav) + 14px + env(safe-area-inset-bottom));z-index:60;background:#0F172A;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.toast{position:absolute;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;background:#0F172A;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .toast span{flex:1;font-size:15px}
 .toast button{background:none;border:0;color:var(--mint);font-weight:800;min-height:44px;padding:0 10px}
+/* home dashboard */
+.hhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.hhead img{width:64px;height:64px;object-fit:contain;flex:none}
+.hhead .vr{width:1px;align-self:stretch;background:#C9D3DA;margin:8px 2px}
+.hhead .wm b{display:block;font-size:30px;font-weight:800;letter-spacing:.02em;line-height:1}
+.hhead .wm span{display:block;margin-top:7px;font-size:11px;letter-spacing:.36em;font-weight:600;color:#3B4656;text-transform:uppercase}
+.welcome small{display:block;font-size:21px;font-weight:600;color:#4B566A}
+.welcome h1{font-size:28px;line-height:1.12;margin-top:2px}
+.welcome p{margin:6px 0 16px;color:var(--muted);font-size:15px}
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.kcard{background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:10px 3px;text-align:center;box-shadow:0 6px 18px rgba(37,43,255,.08);display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;font:inherit;color:inherit}
+.kico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:5px}
+.kico svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kico b{font-size:13px;letter-spacing:.02em}
+.kcard .kv{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums;max-width:100%;white-space:nowrap}
+.kcard .kl{font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.15;min-height:24px;padding:0 2px}
+.kb{font-size:10.5px;font-weight:800;border-radius:10px;padding:3px 6px;white-space:nowrap;max-width:100%}
+.kb.blue{background:#E1E3FF;color:#252BFF}.kb.green{background:#DDF5E7;color:#0E7A3E}.kb.teal{background:#D3F3F5;color:#0A7378}.kb.amber{background:#FFEFC9;color:#8A5A00}.kb.down{background:#FBE4E1;color:#B3261E}.kb.flat{background:#E9EEF2;color:#5B6472}
+.kcap{font-size:11px;color:var(--muted);text-align:center;margin:0 0 16px}
+@media (max-width:350px){.kgrid{grid-template-columns:1fr 1fr}}
+.live .lh{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.live .lh i{width:14px;height:14px;border-radius:50%;background:var(--fresh);box-shadow:0 0 0 4px rgba(0,214,90,.18);flex:none}
+.live .lh h3{font-size:19px;flex:1;font-family:var(--serif)}
+.live .va{color:var(--brand);font-weight:700;font-size:14px;background:none;border:0;min-height:44px;padding:0 2px;display:flex;align-items:center;gap:4px}
+.live .va svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transform:rotate(180deg)}
+.lrow{display:flex;align-items:center;border-top:1px solid rgba(15,23,42,.07)}
+.lmain{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;text-align:left;padding:10px 0;min-height:60px}
+.lno{background:#E1E3FF;color:var(--brand);font-weight:800;border-radius:12px;padding:8px 8px;font-size:14px;flex:none}
+.ltxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.ltxt b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltxt b em{font-style:normal;color:var(--muted);font-weight:500;font-size:13px}
+.lsub{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.st{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 9px;font-style:normal;font-weight:700;font-size:12px}
+.st u{width:7px;height:7px;border-radius:50%;background:currentColor;display:block}
+.st.pending{background:#E1E3FF;color:#252BFF}.st.completed{background:#DDF5E7;color:#0E7A3E}.st.cancelled{background:#FBE4E1;color:#B3261E}
+.kebab{width:44px;height:52px;border:0;background:none;color:#3B4656;flex:none;display:flex;align-items:center;justify-content:center}
+.kebab svg{width:22px;height:22px;fill:currentColor;stroke:none}
+.sales{background:linear-gradient(160deg,rgba(111,230,214,.40),rgba(255,255,255,.78) 55%,rgba(167,243,200,.32))}
+.shead{display:flex;align-items:center;gap:10px}
+.shead h3{flex:1;font-size:19px;font-family:var(--serif)}
+.shead .sico svg{width:26px;height:26px;fill:none;stroke:var(--brand);stroke-width:2.4;stroke-linecap:round;display:block}
+.rsel{-webkit-appearance:none;appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23252BFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 2px center/16px;font-weight:700;font-size:15px;padding:0 22px 0 8px;min-height:44px;color:var(--ink)}
+.sbig{display:flex;align-items:center;gap:10px;margin:2px 0 0;flex-wrap:wrap}
+.sbig b{font-size:34px;font-weight:800;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.sbig b small{font-size:15px;color:var(--muted);font-weight:700;letter-spacing:0}
+.dbadge{font-weight:800;font-size:15px}
+.dbadge.up{color:#0E9F4F}.dbadge.down{color:var(--danger)}.dbadge.flat{color:var(--muted)}
+.lchart{display:block;width:100%;height:auto;margin-top:6px;overflow:visible}
+.qh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.qh svg{width:22px;height:22px;fill:var(--brand);stroke:none}
+.qh h3{font-size:19px;font-family:var(--serif)}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qbtn{min-height:58px;border-radius:18px;border:0;font-weight:700;font-size:15px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px}
+.qadd{background:linear-gradient(135deg,#252BFF,#4D8DFF);color:#fff;box-shadow:0 8px 20px rgba(37,43,255,.30)}
+.qadd .pl{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--brand);display:flex;align-items:center;justify-content:center;flex:none}
+.qadd .pl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.qmenu{background:linear-gradient(135deg,#DCF8E8,#C6F1DB);color:#0F172A;border:1px solid rgba(255,255,255,.9)}
+.qmenu svg{width:22px;height:22px;fill:none;stroke:#0F172A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ordtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.menusheet .btn{width:100%;margin-bottom:8px;min-height:52px}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px)}to{transform:none}}}
 </style>
 </head>
@@ -286,6 +344,14 @@ const IC = {
   chart: '<path d="M5 20V11M12 20V4M19 20v-6"/>',
   more: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+  dots: '<circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/>',
+  bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  fork: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 3v18M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/>',
+  cart: '<path d="M3 4h2.2l2.2 10.2a1 1 0 0 0 1 .8h8.3a1 1 0 0 0 1-.8L19 8H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',
+  receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  cloche: '<path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 9V7M10 7h4"/>',
+  chev: '<path d="M15 5l-7 7 7 7"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>'
@@ -346,7 +412,7 @@ async function dbCreateOrder(order) {
 /* ===== State ===== */
 const S = {
   cats: [], items: [], orders: [], meta: {},
-  tab: 'orders', histTab: 'completed', histLimit: 50,
+  tab: 'home', histTab: 'pending', histLimit: 50, homeRange: 'today',
   draft: null, ed: null, detailId: null, restore: null,
   an: { range: 'today', from: '', to: '', type: 'all', report: 'tally', sort: 'units', item: '__all', metric: 'orders' }
 };
@@ -493,13 +559,11 @@ function render() {
 }
 function viewNav() {
   const pend = S.orders.filter(o => o.status === 'pending').length;
-  const b = (id, label, ic) => `<button data-act="tab" data-tab="${id}" class="${S.tab === id ? 'on' : ''}" aria-label="${label}">${svg(ic)}${label}${id === 'orders' && pend ? `<span class="badge-dot">${pend}</span>` : ''}</button>`;
-  return `<nav class="nav">${b('orders', 'Orders', 'orders')}${b('history', 'History', 'history')}
-    <button class="newbtn" data-act="newOrder" aria-label="New order"><span class="fab">${svg('plus')}</span><small>New order</small></button>
-    ${b('analytics', 'Analytics', 'chart')}${b('more', 'More', 'more')}</nav>`;
+  const b = (id, label, ic) => `<button data-act="tab" data-tab="${id}" class="${S.tab === id ? 'on' : ''}" aria-label="${label}">${svg(ic)}<span>${label}</span>${id === 'orders' && pend ? `<i class="badge-dot">${pend}</i>` : ''}</button>`;
+  return `<nav class="nav">${b('home', 'Home', 'home')}${b('orders', 'Orders', 'orders')}${b('analytics', 'Analytics', 'chart')}${b('more', 'More', 'more')}</nav>`;
 }
 function viewTab() {
-  return { orders: viewOrders, history: viewHistory, analytics: viewAnalytics, more: viewMore }[S.tab]();
+  return { home: viewHome, orders: viewOrdersTab, analytics: viewAnalytics, more: viewMore }[S.tab]();
 }
 
 function orderCard(o) {
@@ -516,49 +580,157 @@ function orderCard(o) {
       <button class="btn btn-ok btn-sm" data-act="completeOrder" data-id="${o.id}">Mark completed</button>
     </div></article>`;
 }
-function viewOrders() {
-  const pend = S.orders.filter(o => o.status === 'pending').sort((a, b) => b.createdAt - a.createdAt);
-  const t0 = startOfDay(Date.now());
-  const today = S.orders.filter(o => o.status === 'completed' && o.createdAt >= t0);
-  const sales = today.reduce((s, o) => s + o.totalMils, 0);
-  const last = metaGet('lastBackupAt', 0);
-  const needBackup = S.orders.length > 0 && Date.now() - last > 7 * DAY;
-  return `<div class="page" data-keep="p-orders">
-    <div class="top"><div class="brandrow"><img src="data:image/png;base64,${LOGO}" alt=""><div><h1>Sheef</h1><p class="sub">${fDayLong(Date.now())}</p></div></div></div>
-    ${needBackup ? `<div class="banner"><p>${last ? 'Last backup was ' + Math.floor((Date.now() - last) / DAY) + ' days ago.' : 'No backup yet.'} Data lives only on this phone.</p><button class="btn btn-sm" data-act="backupNow">Back up</button></div>` : ''}
-    <div class="stats">
-      <div class="stat"><b class="num">${pend.length}</b><span>Pending</span></div>
-      <div class="stat"><b class="num">${today.length}</b><span>Completed today</span></div>
-      <div class="stat"><b class="num">${fmt(sales)}</b><span>Sales today (KWD)</span></div></div>
-    <div class="section-h"><h2>Pending orders</h2>${pend.length ? `<span class="count">${pend.length}</span>` : ''}</div>
-    ${pend.length ? pend.map(orderCard).join('') : `<div class="empty"><b>No pending orders</b>Tap <strong>New order</strong> to record a sale.</div>`}
-  </div>`;
-}
-
 function histRow(o) {
   const names = o.lines.map(l => `${l.qty}× ${lineLabel(l)}`).join(', ');
   return `<button class="hrow" data-act="detail" data-id="${o.id}">
-    <div class="l1"><b class="no num">#${pad(o.no)}</b><span class="pill ${o.type === 'dine-in' ? 'dine' : 'take'}">${typeName(o.type)}</span><span class="pill ${o.payment}">${payName(o.payment)}</span><span class="t num">${fmt(o.totalMils)}</span></div>
+    <div class="l1"><b class="no num">#${pad(o.no)}</b><span class="pill ${o.type === 'dine-in' ? 'dine' : 'take'}">${typeName(o.type)}</span><span class="pill ${o.payment}">${payName(o.payment)}</span>${o.deleted ? '<span class="pill hidden">Deleted</span>' : ''}<span class="t num">${fmt(o.totalMils)}</span></div>
     <div class="l2">${fTime(o.createdAt)} · ${esc(names)}</div></button>`;
 }
-function viewHistory() {
-  const st = S.histTab;
-  const list = S.orders.filter(o => o.status === st).sort((a, b) => b.createdAt - a.createdAt);
-  const shown = list.slice(0, S.histLimit);
-  let html = '', cur = '';
-  const dayTotals = {};
-  list.forEach(o => { const k = dayKey(o.createdAt); const d = dayTotals[k] || (dayTotals[k] = { n: 0, t: 0 }); d.n++; d.t += o.totalMils; });
-  shown.forEach(o => {
-    const k = dayKey(o.createdAt);
-    if (k !== cur) { cur = k; html += `<div class="dayh"><b>${fDay(o.createdAt)}</b><span>${dayTotals[k].n} order${dayTotals[k].n === 1 ? '' : 's'}${st === 'completed' ? ' · ' + kwd(dayTotals[k].t) : ''}</span></div>`; }
-    html += histRow(o);
-  });
-  return `<div class="page" data-keep="p-history">
-    <div class="top"><h1>History</h1></div>
-    <div class="seg"><button class="${st === 'completed' ? 'on' : ''}" data-act="histTab" data-v="completed">Completed</button><button class="${st === 'cancelled' ? 'on' : ''}" data-act="histTab" data-v="cancelled">Cancelled</button></div>
-    ${html || `<div class="empty" style="margin-top:16px"><b>Nothing here yet</b>${st === 'completed' ? 'Completed orders will be listed here.' : 'Cancelled orders will be listed here.'}</div>`}
-    ${list.length > shown.length ? `<button class="btn btn-block" style="margin-top:8px" data-act="histMore">Show more (${list.length - shown.length} older)</button>` : ''}
+
+/* --- home dashboard --- */
+const capFirst = s => s[0].toUpperCase() + s.slice(1);
+function pctDelta(t, y) {
+  if (!y) return t > 0 ? { txt: 'New', cls: 'up' } : { txt: '–', cls: 'flat' };
+  const p = Math.round((t - y) / y * 100);
+  return p > 0 ? { txt: '↑ ' + p + '%', cls: 'up' } : p < 0 ? { txt: '↓ ' + (-p) + '%', cls: 'down' } : { txt: '0%', cls: 'flat' };
+}
+const badgeCls = (d, theme) => d.cls === 'up' ? theme : d.cls;
+function homeKpis() {
+  const t0 = startOfDay(Date.now()), t1 = addDays(t0, 1), y0 = addDays(t0, -1);
+  const live = S.orders.filter(o => o.status !== 'cancelled');
+  const tOrd = live.filter(o => o.createdAt >= t0 && o.createdAt < t1), yOrd = live.filter(o => o.createdAt >= y0 && o.createdAt < t0);
+  const tDone = tOrd.filter(o => o.status === 'completed'), yDone = yOrd.filter(o => o.status === 'completed');
+  const sum = a => a.reduce((s, o) => s + o.totalMils, 0), avg = a => a.length ? Math.round(sum(a) / a.length) : 0;
+  const pend = S.orders.filter(o => o.status === 'pending');
+  const oldest = pend.length ? Math.floor((Date.now() - Math.min(...pend.map(o => o.createdAt))) / 60000) : 0;
+  return {
+    orders: { v: tOrd.length, d: pctDelta(tOrd.length, yOrd.length) },
+    revenue: { v: sum(tDone), d: pctDelta(sum(tDone), sum(yDone)) },
+    avg: { v: avg(tDone), d: pctDelta(avg(tDone), avg(yDone)) },
+    pending: { v: pend.length, txt: pend.length ? 'Oldest ' + (oldest < 60 ? oldest + 'm' : Math.floor(oldest / 60) + 'h') : 'All clear' }
+  };
+}
+function salesSeries(range) {
+  const done = S.orders.filter(o => o.status === 'completed');
+  const t0 = startOfDay(Date.now());
+  const sum = a => a.reduce((s, o) => s + o.totalMils, 0);
+  const pts = []; let total, prev, cmp;
+  if (range === 'today') {
+    const mine = done.filter(o => o.createdAt >= t0 && o.createdAt < addDays(t0, 1));
+    const nowH = new Date().getHours();
+    let lo = Math.min(9, nowH), hi = nowH;
+    mine.forEach(o => { const h = new Date(o.createdAt).getHours(); lo = Math.min(lo, h); hi = Math.max(hi, h); });
+    hi = Math.max(hi, lo + 4); if (hi > 23) { hi = 23; lo = Math.min(lo, 19); }
+    const b = Array(24).fill(0); mine.forEach(o => b[new Date(o.createdAt).getHours()] += o.totalMils);
+    for (let h = lo; h <= hi; h++) pts.push({ label: (h % 12 || 12) + (h < 12 ? 'AM' : 'PM'), v: b[h], info: `${hourName(h)}–${hourName((h + 1) % 24)}: ${kwd(b[h])}` });
+    total = sum(mine); prev = sum(done.filter(o => o.createdAt >= addDays(t0, -1) && o.createdAt < t0)); cmp = 'yesterday';
+  } else {
+    const n = range === '7d' ? 7 : 30, from = addDays(t0, -(n - 1));
+    const b = Array(n).fill(0);
+    done.forEach(o => { if (o.createdAt >= from && o.createdAt < addDays(t0, 1)) { const i = Math.round((startOfDay(o.createdAt) - from) / DAY); if (i >= 0 && i < n) b[Math.min(i, n - 1)] += o.totalMils; } });
+    for (let i = 0; i < n; i++) { const d = addDays(from, i); pts.push({ label: new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), v: b[i], info: `${fDay(d)}: ${kwd(b[i])}` }); }
+    total = b.reduce((a, c) => a + c, 0); prev = sum(done.filter(o => o.createdAt >= addDays(from, -n) && o.createdAt < from)); cmp = 'previous ' + n + ' days';
+  }
+  return { pts, total, prev, cmp };
+}
+function lineChart(pts) {
+  const W = 320, H = 156, pl = 12, pr = 12, pt = 16, pb = 26, n = pts.length;
+  const max = Math.max(1, ...pts.map(p => p.v));
+  const X = i => n === 1 ? W / 2 : pl + (W - pl - pr) * i / (n - 1), Y = v => pt + (H - pt - pb) * (1 - v / max);
+  const P = pts.map((p, i) => [X(i), Y(p.v)]);
+  const clampY = y => Math.max(pt, Math.min(H - pb, y));
+  let d = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, clampY(p1[1] + (p2[1] - p0[1]) / 6)], c2 = [p2[0] - (p3[0] - p1[0]) / 6, clampY(p2[1] - (p3[1] - p1[1]) / 6)];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  const area = d + ` L${P[n - 1][0].toFixed(1)},${H - pb} L${P[0][0].toFixed(1)},${H - pb} Z`;
+  const lc = n <= 6 ? n : n <= 8 ? 4 : 5;
+  const idx = [...new Set(Array.from({ length: lc }, (_, k) => Math.round(k * (n - 1) / Math.max(1, lc - 1))))];
+  const col = i => { const f = n === 1 ? 1 : i / (n - 1); return f < .34 ? '#2F6BFF' : f < .67 ? '#10BFC4' : '#00D65A'; };
+  const dots = P.map((q, i) => (n <= 14 || i === n - 1) ? `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${n <= 14 ? 4.6 : 4}" fill="${col(i)}" stroke="#fff" stroke-width="1.8"/>` : '').join('');
+  const hits = P.map((q, i) => `<circle class="hit" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${n > 14 ? 7 : 15}" fill="transparent" data-act="dot" data-info="${esc(pts[i].info)}"/>`).join('');
+  const labels = idx.map((i, k) => `<text x="${X(i).toFixed(1)}" y="${H - 7}" font-size="11" fill="#667085" text-anchor="${k === 0 ? 'start' : k === idx.length - 1 && idx.length > 1 ? 'end' : 'middle'}">${esc(pts[i].label)}</text>`).join('');
+  return `<svg class="lchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sales chart"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#252BFF"/><stop offset=".5" stop-color="#10BFC4"/><stop offset="1" stop-color="#00D65A"/></linearGradient><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00D65A" stop-opacity=".28"/><stop offset="1" stop-color="#10BFC4" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${pl}" x2="${W - pr}" y1="${H - pb}" y2="${H - pb}" stroke="#D5DEE3" stroke-width="1"/>
+    <path d="${area}" fill="url(#ag)"/><path d="${d}" fill="none" stroke="url(#lg)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}${hits}</svg>`;
+}
+function kcard(tile, icon, val, label, badge, bcls, act) {
+  const inner = `<span class="kico" style="background:${tile}">${icon}</span><span class="kv">${val}</span><span class="kl">${label}</span><span class="kb ${bcls}">${badge}</span>`;
+  return act ? `<button class="kcard" data-act="${act}">${inner}</button>` : `<div class="kcard">${inner}</div>`;
+}
+function liveRow(o) {
+  const f = o.lines[0], extra = o.lines.length - 1;
+  const first = `${esc(f.name)}${f.variant ? ` (${esc(f.variant)})` : ''} × ${f.qty}`;
+  return `<div class="lrow"><button class="lmain" data-act="detail" data-id="${o.id}"><span class="lno num">#${pad(o.no)}</span><span class="ltxt"><b>${first}${extra > 0 ? ` <em>+${extra} more</em>` : ''}</b><span class="lsub"><i class="st ${o.status}"><u></u>${capFirst(o.status)}</i><span class="num">${fTime(o.createdAt)} · ${fmt(o.totalMils)}</span></span></span></button><button class="kebab" data-act="orderMenu" data-id="${o.id}" aria-label="Actions for order ${pad(o.no)}">${svg('dots')}</button></div>`;
+}
+function viewHome() {
+  const k = homeKpis(), t0 = startOfDay(Date.now());
+  const liveList = S.orders.filter(o => o.status === 'pending' || (o.status === 'completed' && o.createdAt >= t0)).sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
+  const ser = salesSeries(S.homeRange), dl = pctDelta(ser.total, ser.prev);
+  const last = metaGet('lastBackupAt', 0);
+  const needBackup = S.orders.length > 0 && Date.now() - last > 7 * DAY;
+  const ranges = [['today', 'Today'], ['7d', '7 days'], ['30d', '30 days']];
+  return `<div class="page" data-keep="p-home">
+    <div class="hhead"><img src="data:image/png;base64,${LOGO}" alt=""><span class="vr"></span><div class="wm"><b>SHEEF</b><span>Restaurant</span></div></div>
+    <div class="welcome"><small>Welcome back,</small><h1>Restaurant Manager! <span aria-hidden="true">👋</span></h1><p>Here’s what’s happening today.</p></div>
+    ${needBackup ? `<div class="banner"><p>${last ? 'Last backup was ' + Math.floor((Date.now() - last) / DAY) + ' days ago.' : 'No backup yet.'} Data lives only on this phone.</p><button class="btn btn-sm" data-act="backupNow">Back up</button></div>` : ''}
+    <div class="kgrid">
+      ${kcard('linear-gradient(135deg,#252BFF,#4D6BFF)', svg('cart'), k.orders.v, 'Orders today', k.orders.d.txt, badgeCls(k.orders.d, 'blue'))}
+      ${kcard('linear-gradient(135deg,#00D65A,#2FE58A)', '<b>KD</b>', fmt(k.revenue.v), 'Revenue (KWD)', k.revenue.d.txt, badgeCls(k.revenue.d, 'green'))}
+      ${kcard('linear-gradient(135deg,#10BFC4,#35C7D9)', svg('receipt'), fmt(k.avg.v), 'Avg order (KWD)', k.avg.d.txt, badgeCls(k.avg.d, 'teal'))}
+      ${kcard('#0F172A', svg('cloche'), k.pending.v, 'Pending orders', k.pending.txt, 'amber', 'goPending')}
+    </div>
+    <p class="kcap">Changes compare with yesterday. Revenue and average count completed orders only.</p>
+    <section class="card live"><div class="lh"><i></i><h3>Live Orders</h3><button class="va" data-act="goPending">View All ${svg('chev')}</button></div>
+      ${liveList.length ? liveList.map(liveRow).join('') : `<div class="empty" style="border:0;padding:20px 8px 12px"><b>No live orders</b>Tap Add Order to record a sale.</div>`}</section>
+    <section class="card sales"><div class="shead"><span class="sico">${svg('chart')}</span><h3>Sales Overview</h3><select class="rsel" aria-label="Sales period" data-change="homeRange">${ranges.map(([v, l]) => `<option value="${v}"${S.homeRange === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="sbig"><b class="num">${fmt(ser.total)} <small>KWD</small></b><span class="dbadge ${dl.cls}">${dl.txt}</span></div>
+      <p class="sub">vs ${ser.cmp} · completed orders</p>
+      ${lineChart(ser.pts)}
+      <p class="readout" id="chartinfo" aria-live="polite">${ser.total ? 'Tap a point for its value' : 'No completed sales in this period yet'}</p></section>
+    <section class="card"><div class="qh">${svg('bolt')}<h3>Quick Actions</h3></div><div class="qa">
+      <button class="qbtn qadd newbtn" data-act="newOrder"><span class="pl">${svg('plus')}</span>Add Order</button>
+      <button class="qbtn qmenu" data-act="openMenu">${svg('fork')}Manage Menu</button></div></section>
   </div>`;
+}
+
+/* --- orders tab (pending / completed / cancelled) --- */
+function viewOrdersTab() {
+  const st = S.histTab;
+  const nPend = S.orders.filter(o => o.status === 'pending').length;
+  const list = S.orders.filter(o => o.status === st).sort((a, b) => b.createdAt - a.createdAt);
+  let body = '';
+  if (st === 'pending') {
+    body = list.length ? list.map(orderCard).join('') : `<div class="empty"><b>No pending orders</b>Tap <strong>New order</strong> to record a sale.</div>`;
+  } else {
+    const shown = list.slice(0, S.histLimit);
+    let cur = '';
+    const dayTotals = {};
+    list.forEach(o => { const k = dayKey(o.createdAt); const d = dayTotals[k] || (dayTotals[k] = { n: 0, t: 0 }); d.n++; d.t += o.totalMils; });
+    shown.forEach(o => {
+      const k = dayKey(o.createdAt);
+      if (k !== cur) { cur = k; body += `<div class="dayh"><b>${fDay(o.createdAt)}</b><span>${dayTotals[k].n} order${dayTotals[k].n === 1 ? '' : 's'}${st === 'completed' ? ' · ' + kwd(dayTotals[k].t) : ''}</span></div>`; }
+      body += histRow(o);
+    });
+    if (!body) body = `<div class="empty" style="margin-top:4px"><b>Nothing here yet</b>${st === 'completed' ? 'Completed orders will be listed here.' : 'Cancelled and deleted orders will be listed here.'}</div>`;
+    if (list.length > shown.length) body += `<button class="btn btn-block" style="margin-top:8px" data-act="histMore">Show more (${list.length - shown.length} older)</button>`;
+  }
+  return `<div class="page" data-keep="p-orders">
+    <div class="ordtop"><h1>Orders</h1><button class="btn btn-primary btn-sm newbtn" data-act="newOrder">+ New order</button></div>
+    <div class="seg" style="margin-bottom:14px"><button class="${st === 'pending' ? 'on' : ''}" data-act="histTab" data-v="pending">Pending${nPend ? ' (' + nPend + ')' : ''}</button><button class="${st === 'completed' ? 'on' : ''}" data-act="histTab" data-v="completed">Completed</button><button class="${st === 'cancelled' ? 'on' : ''}" data-act="histTab" data-v="cancelled">Cancelled</button></div>
+    ${body}
+  </div>`;
+}
+function viewOrderMenu(L) {
+  const o = S.orders.find(x => x.id === L.id); if (!o) return '';
+  const btns = o.status === 'pending'
+    ? `<button class="btn btn-ok" data-act="omComplete" data-id="${o.id}">Mark completed</button><button class="btn" data-act="omEdit" data-id="${o.id}">Edit order</button><button class="btn" data-act="omDetail" data-id="${o.id}">View details</button><button class="btn btn-danger" data-act="omCancel" data-id="${o.id}">Cancel order</button>`
+    : o.status === 'completed'
+      ? `<button class="btn" data-act="omDetail" data-id="${o.id}">View details</button><button class="btn btn-danger" data-act="omDelete" data-id="${o.id}">Delete order</button>`
+      : `<button class="btn" data-act="omDetail" data-id="${o.id}">View details</button>`;
+  return sheetWrap('Order #' + pad(o.no), `<p class="sub" style="margin-bottom:12px">${typeName(o.type)} · ${payName(o.payment)} · ${kwd(o.totalMils)}</p><div class="menusheet">${btns}</div>`, '');
 }
 
 /* --- analytics --- */
@@ -676,7 +848,7 @@ function viewMore() {
 
 /* --- layers --- */
 function viewLayer(L) {
-  return { order: viewOrderBuilder, review: viewReview, detail: viewDetail, menu: viewMenuMgr, itemEdit: viewItemEdit, catEdit: viewCatEdit, confirm: viewConfirm, restore: viewRestore }[L.kind](L);
+  return { orderMenu: viewOrderMenu, order: viewOrderBuilder, review: viewReview, detail: viewDetail, menu: viewMenuMgr, itemEdit: viewItemEdit, catEdit: viewCatEdit, confirm: viewConfirm, restore: viewRestore }[L.kind](L);
 }
 const sheetWrap = (title, body, foot, center) => `<div class="sheetwrap${center ? ' center' : ''}"><div class="backdrop" data-act="backdrop"></div><div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="grab"></div><div class="sh"><h2>${esc(title)}</h2><button class="iconbtn" data-act="closeTop" aria-label="Close">${svg('close')}</button></div><div class="sb" data-keep="sb-${esc(title)}">${body}</div>${foot ? `<div class="sf">${foot}</div>` : ''}</div></div>`;
 
@@ -747,13 +919,13 @@ function viewDetail(L) {
   if (!o) return '';
   const when = [`Placed ${fDay(o.createdAt)}, ${fTime(o.createdAt)}`];
   if (o.completedAt) when.push(`Completed ${fDay(o.completedAt)}, ${fTime(o.completedAt)}`);
-  if (o.cancelledAt) when.push(`Cancelled ${fDay(o.cancelledAt)}, ${fTime(o.cancelledAt)}`);
-  const body = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${o.status}">${o.status[0].toUpperCase() + o.status.slice(1)}</span><span class="pill ${o.type === 'dine-in' ? 'dine' : 'take'}">${typeName(o.type)}</span><span class="pill ${o.payment}">${payName(o.payment)}</span></div>
+  if (o.cancelledAt) when.push(`${o.deleted ? 'Deleted' : 'Cancelled'} ${fDay(o.cancelledAt)}, ${fTime(o.cancelledAt)}`);
+  const body = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="pill ${o.status}">${o.status[0].toUpperCase() + o.status.slice(1)}</span>${o.deleted ? '<span class="pill hidden">Deleted after completion</span>' : ''}<span class="pill ${o.type === 'dine-in' ? 'dine' : 'take'}">${typeName(o.type)}</span><span class="pill ${o.payment}">${payName(o.payment)}</span></div>
     <p class="sub">${when.join('<br>')}</p>
     <span class="lbl">Items (prices at time of sale)</span>
     ${o.lines.map(l => `<div class="rline"><div class="nm">${l.qty} × ${esc(l.name)}${l.variant && l.variant !== fmt(l.unitMils) ? ` <small style="display:inline">${esc(l.variant)}</small>` : ''}<small class="num">${fmt(l.unitMils)} each</small></div><span class="lt num">${fmt(l.totalMils)}</span></div>`).join('')}
     <div class="totalrow"><span class="sub">Total</span><b class="num">${kwd(o.totalMils)}</b></div>`;
-  return sheetWrap('Order #' + pad(o.no), body, `<button class="btn btn-danger" data-act="deleteOrder" data-id="${o.id}">Delete order</button>`);
+  return sheetWrap('Order #' + pad(o.no), body, o.status === 'completed' ? `<button class="btn btn-danger" data-act="deleteOrder" data-id="${o.id}">Delete order</button>` : '');
 }
 
 /* menu manager */
@@ -914,7 +1086,7 @@ async function confirmOrder() {
     }
   } catch (e) { toast('Could not save order: ' + e.message); return; }
   S.draft = null;
-  S.tab = 'orders';
+  S.tab = 'orders'; S.histTab = 'pending';
   await closeTo(0);
 }
 async function setStatus(id, status) {
@@ -994,15 +1166,25 @@ const A = {
   completeOrder(el) { completeOrder(el.dataset.id); },
   cancelOrder(el) { cancelOrder(el.dataset.id); },
   async deleteOrder(el) {
-    const o = S.orders.find(x => x.id === el.dataset.id); if (!o) return;
-    const yes = await confirmDlg({ title: `Delete order #${pad(o.no)}?`, msg: o.status === 'completed' ? 'This permanently removes the order and its sale from all history and analytics. It cannot be undone.' : 'This permanently removes the order from history. It cannot be undone.', ok: 'Delete order', danger: true });
+    const old = S.orders.find(x => x.id === el.dataset.id); if (!old || old.status !== 'completed') return;
+    const yes = await confirmDlg({ title: `Delete order #${pad(old.no)}?`, msg: 'The order moves to Cancelled as a record that it existed. It will no longer count in sales or analytics.', ok: 'Delete order', danger: true });
     if (!yes) return;
-    try { await dbDel('orders', o.id); } catch (e) { toast('Could not delete: ' + e.message); return; }
-    S.orders = S.orders.filter(x => x.id !== o.id);
+    const now = Date.now();
+    const o = Object.assign({}, old, { status: 'cancelled', deleted: true, cancelledAt: now, updatedAt: now });
+    try { await dbPut('orders', o); } catch (e) { toast('Could not delete: ' + e.message); return; }
+    S.orders[S.orders.indexOf(old)] = o;
     await closeTo(0);
-    toast(`Order #${pad(o.no)} deleted`);
+    toast(`Order #${pad(o.no)} moved to Cancelled`, { label: 'Undo', fn: async () => { try { await dbPut('orders', old); S.orders[S.orders.findIndex(x => x.id === old.id)] = old; render(); toast('Order restored'); } catch (e) { toast('Could not restore: ' + e.message); } } });
   },
   detail(el) { pushLayer('detail', { id: el.dataset.id }); },
+  orderMenu(el) { pushLayer('orderMenu', { id: el.dataset.id }); },
+  async omComplete(el) { await closeTop(); completeOrder(el.dataset.id); },
+  async omEdit(el) { await closeTop(); editOrder(el.dataset.id); },
+  async omDetail(el) { await closeTop(); pushLayer('detail', { id: el.dataset.id }); },
+  async omCancel(el) { await closeTop(); cancelOrder(el.dataset.id); },
+  async omDelete(el) { await closeTop(); A.deleteOrder({ dataset: { id: el.dataset.id } }); },
+  goPending() { S.tab = 'orders'; S.histTab = 'pending'; render(); },
+  dot(el) { const r = $('#chartinfo'); if (r) r.textContent = el.dataset.info; },
   histTab(el) { S.histTab = el.dataset.v; S.histLimit = 50; render(); },
   histMore() { S.histLimit += 50; render(); },
   backdrop() { const l = layers[layers.length - 1]; if (l && l.kind !== 'confirm') closeTop(); },
@@ -1069,7 +1251,8 @@ document.addEventListener('change', e => {
   const el = e.target;
   if (el.dataset && el.dataset.bind && S.ed) { setPath(S.ed, el.dataset.bind, el.type === 'checkbox' ? el.checked : el.value); return; }
   const c = el.dataset && el.dataset.change;
-  if (c === 'anItem') { S.an.item = el.value; render(); }
+  if (c === 'homeRange') { S.homeRange = el.value; render(); }
+  else if (c === 'anItem') { S.an.item = el.value; render(); }
   else if (c === 'anFrom') { S.an.from = el.value; render(); }
   else if (c === 'anTo') { S.an.to = el.value; render(); }
   else if (el.id === 'restoreFile' && el.files[0]) {
@@ -1083,7 +1266,7 @@ document.addEventListener('change', e => {
 });
 window.addEventListener('error', e => toast('Error: ' + e.message));
 window.addEventListener('unhandledrejection', e => toast('Error: ' + (e.reason && e.reason.message || e.reason)));
-setInterval(() => { if (S.tab === 'orders' && !layers.length && !document.activeElement.matches('input,select')) render(); }, 30000);
+setInterval(() => { if ((S.tab === 'orders' || S.tab === 'home') && !layers.length && !document.activeElement.matches('input,select')) render(); }, 30000);
 
 /* ===== Start ===== */
 (async function init() {
