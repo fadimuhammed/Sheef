@@ -552,7 +552,39 @@ var IC = {
 };
 var svg = function (k) { return "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\">".concat(IC[k], "</svg>"); };
 /* ===== Database (IndexedDB) ===== */
-var db;
+var db, FALLBACK = false, FB = {}, FB_PERSIST = true;
+var STORES = ['categories', 'items', 'orders', 'meta'];
+/* Fallback store: used when IndexedDB is broken or blocked (old iPad Safari, private mode).
+   Same tiny API as the IndexedDB transaction code uses; saved as one JSON string in localStorage. */
+function fbLoad() {
+    try {
+        FB = JSON.parse(localStorage.getItem('sheef.fb') || '{}') || {};
+    }
+    catch (e) {
+        FB = {};
+    }
+    STORES.forEach(function (k) { FB[k] = FB[k] || {}; });
+}
+function fbSave() { try {
+    localStorage.setItem('sheef.fb', JSON.stringify(FB));
+    FB_PERSIST = true;
+}
+catch (e) {
+    FB_PERSIST = false;
+} }
+function fbStore(name) {
+    var m = FB[name], kp = name === 'meta' ? 'key' : 'id';
+    var clone = function (o) { return (o === undefined ? undefined : JSON.parse(JSON.stringify(o))); };
+    var req = function (val) { var r = { result: val }; setTimeout(function () { if (r.onsuccess)
+        r.onsuccess({ target: r }); }, 0); return r; };
+    return {
+        put: function (o) { m[o[kp]] = clone(o); return req(o[kp]); },
+        delete: function (k) { delete m[k]; return req(); },
+        clear: function () { Object.keys(m).forEach(function (k) { return delete m[k]; }); return req(); },
+        get: function (k) { return req(clone(m[k])); },
+        getAll: function () { return req(Object.keys(m).map(function (k) { return clone(m[k]); })); }
+    };
+}
 function openDB() {
     return new Promise(function (res, rej) {
         var r = indexedDB.open('sheef', 1);
@@ -572,6 +604,19 @@ function openDB() {
 }
 function tx(stores, mode, fn) {
     return new Promise(function (res, rej) {
+        if (FALLBACK) {
+            var o = void 0;
+            try {
+                o = fn({ objectStore: fbStore });
+            }
+            catch (e) {
+                rej(e);
+                return;
+            }
+            Promise.resolve(o).then(function (v) { if (mode === 'readwrite')
+                fbSave(); res(v); }, rej);
+            return;
+        }
         var t = db.transaction(stores, mode);
         var out;
         t.oncomplete = function () { return res(out); };
@@ -633,12 +678,21 @@ var S = {
 var metaGet = function (k, d) { return (S.meta[k] === undefined ? d : S.meta[k]); };
 function loadAll() {
     return __awaiter(this, void 0, void 0, function () {
-        var _a, c, i, o, m;
-        return __generator(this, function (_b) {
-            switch (_b.label) {
-                case 0: return [4 /*yield*/, Promise.all([dbAll('categories'), dbAll('items'), dbAll('orders'), dbAll('meta')])];
+        var c, i, o, m;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0: return [4 /*yield*/, dbAll('categories')];
                 case 1:
-                    _a = __read.apply(void 0, [_b.sent(), 4]), c = _a[0], i = _a[1], o = _a[2], m = _a[3];
+                    c = _a.sent();
+                    return [4 /*yield*/, dbAll('items')];
+                case 2:
+                    i = _a.sent();
+                    return [4 /*yield*/, dbAll('orders')];
+                case 3:
+                    o = _a.sent();
+                    return [4 /*yield*/, dbAll('meta')];
+                case 4:
+                    m = _a.sent();
                     S.cats = c.sort(function (a, b) { return a.order - b.order; });
                     S.items = i.sort(function (a, b) { return a.order - b.order; });
                     S.orders = o;
@@ -866,11 +920,11 @@ function viewTab() {
     return { home: viewHome, orders: viewOrdersTab, analytics: viewAnalytics, more: viewMore }[S.tab]();
 }
 function orderCard(o) {
-    return "<article class=\"card ocard\">\n    <div class=\"hd\"><span class=\"no num\">#".concat(pad(o.no), "</span>\n      <span class=\"pill ").concat(o.type === 'dine-in' ? 'dine' : 'take', "\">").concat(typeName(o.type), "</span>\n      <span class=\"pill ").concat(o.payment, "\">").concat(payName(o.payment), "</span>\n      <span class=\"when\">").concat(fTime(o.createdAt), "<br>").concat(ago(o.createdAt), "</span></div>\n    <ul>").concat(o.lines.map(function (l) { return "<li><span class=\"q num\">".concat(l.qty, "\u00D7</span><span>").concat(esc(l.name)).concat(l.variant ? " <small>(".concat(esc(l.variant), ")</small>") : '', "</span></li>"); }).join(''), "</ul>\n    <div class=\"tot\"><span class=\"sub\">").concat(sumItems(o), " item").concat(sumItems(o) === 1 ? '' : 's', "</span><b class=\"num\">").concat(kwd(o.totalMils), "</b></div>\n    <div class=\"acts\">\n      <button class=\"btn btn-danger btn-sm\" data-act=\"cancelOrder\" data-id=\"").concat(o.id, "\">Cancel</button>\n      <button class=\"btn btn-sm\" data-act=\"editOrder\" data-id=\"").concat(o.id, "\">Edit</button>\n      <button class=\"btn btn-ok btn-sm\" data-act=\"completeOrder\" data-id=\"").concat(o.id, "\">Mark completed</button>\n    </div></article>");
+    return "<article class=\"card ocard\">\n    <div class=\"hd\"><span class=\"no num\">#".concat(pad(o.no), "</span>\n      <span class=\"pill ").concat(o.type === 'dine-in' ? 'dine' : 'take', "\">").concat(typeName(o.type), "</span>\n      <span class=\"pill ").concat(o.payment, "\">").concat(payName(o.payment), "</span>").concat(o.demo ? '<span class="pill hidden">Sample</span>' : '', "\n      <span class=\"when\">").concat(fTime(o.createdAt), "<br>").concat(ago(o.createdAt), "</span></div>\n    <ul>").concat(o.lines.map(function (l) { return "<li><span class=\"q num\">".concat(l.qty, "\u00D7</span><span>").concat(esc(l.name)).concat(l.variant ? " <small>(".concat(esc(l.variant), ")</small>") : '', "</span></li>"); }).join(''), "</ul>\n    <div class=\"tot\"><span class=\"sub\">").concat(sumItems(o), " item").concat(sumItems(o) === 1 ? '' : 's', "</span><b class=\"num\">").concat(kwd(o.totalMils), "</b></div>\n    <div class=\"acts\">\n      <button class=\"btn btn-danger btn-sm\" data-act=\"cancelOrder\" data-id=\"").concat(o.id, "\">Cancel</button>\n      <button class=\"btn btn-sm\" data-act=\"editOrder\" data-id=\"").concat(o.id, "\">Edit</button>\n      <button class=\"btn btn-ok btn-sm\" data-act=\"completeOrder\" data-id=\"").concat(o.id, "\">Mark completed</button>\n    </div></article>");
 }
 function histRow(o) {
     var names = o.lines.map(function (l) { return "".concat(l.qty, "\u00D7 ").concat(lineLabel(l)); }).join(', ');
-    return "<button class=\"hrow\" data-act=\"detail\" data-id=\"".concat(o.id, "\">\n    <div class=\"l1\"><b class=\"no num\">#").concat(pad(o.no), "</b><span class=\"pill ").concat(o.type === 'dine-in' ? 'dine' : 'take', "\">").concat(typeName(o.type), "</span><span class=\"pill ").concat(o.payment, "\">").concat(payName(o.payment), "</span>").concat(o.deleted ? '<span class="pill hidden">Deleted</span>' : '', "<span class=\"t num\">").concat(fmt(o.totalMils), "</span></div>\n    <div class=\"l2\">").concat(fTime(o.createdAt), " \u00B7 ").concat(esc(names), "</div></button>");
+    return "<button class=\"hrow\" data-act=\"detail\" data-id=\"".concat(o.id, "\">\n    <div class=\"l1\"><b class=\"no num\">#").concat(pad(o.no), "</b><span class=\"pill ").concat(o.type === 'dine-in' ? 'dine' : 'take', "\">").concat(typeName(o.type), "</span><span class=\"pill ").concat(o.payment, "\">").concat(payName(o.payment), "</span>").concat(o.demo ? '<span class="pill hidden">Sample</span>' : '').concat(o.deleted ? '<span class="pill hidden">Deleted</span>' : '', "<span class=\"t num\">").concat(fmt(o.totalMils), "</span></div>\n    <div class=\"l2\">").concat(fTime(o.createdAt), " \u00B7 ").concat(esc(names), "</div></button>");
 }
 /* --- home dashboard --- */
 var capFirst = function (s) { return s[0].toUpperCase() + s.slice(1); };
@@ -968,6 +1022,11 @@ function liveRow(o) {
     var first = "".concat(esc(f.name)).concat(f.variant ? " (".concat(esc(f.variant), ")") : '', " \u00D7 ").concat(f.qty);
     return "<div class=\"lrow\"><button class=\"lmain\" data-act=\"detail\" data-id=\"".concat(o.id, "\"><span class=\"lno num\">#").concat(pad(o.no), "</span><span class=\"ltxt\"><b>").concat(first).concat(extra > 0 ? " <em>+".concat(extra, " more</em>") : '', "</b><span class=\"lsub\"><i class=\"st ").concat(o.status, "\"><u></u>").concat(capFirst(o.status), "</i><span class=\"num\">").concat(fTime(o.createdAt), " \u00B7 ").concat(fmt(o.totalMils), "</span></span></span></button><button class=\"kebab\" data-act=\"orderMenu\" data-id=\"").concat(o.id, "\" aria-label=\"Actions for order ").concat(pad(o.no), "\">").concat(svg('dots'), "</button></div>");
 }
+function storageBanner() {
+    if (!FALLBACK)
+        return '';
+    return "<div class=\"banner\"><p><b>Basic storage mode.</b> ".concat(FB_PERSIST ? 'Orders are saved in this browser\u2019s local storage, not the full database. Back up regularly.' : 'This browser would not save anything: orders will be lost when the page closes. Turn off Private Browsing and reload.', "</p></div>");
+}
 function viewHome() {
     var k = homeKpis(), t0 = startOfDay(Date.now());
     var liveList = S.orders.filter(function (o) { return o.status === 'pending' || (o.status === 'completed' && o.createdAt >= t0); }).sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 4);
@@ -975,7 +1034,7 @@ function viewHome() {
     var last = metaGet('lastBackupAt', 0);
     var needBackup = S.orders.length > 0 && Date.now() - last > 7 * DAY;
     var ranges = [['today', 'Today'], ['7d', '7 days'], ['30d', '30 days']];
-    return "<div class=\"page\" data-keep=\"p-home\">\n    <div class=\"hhead\"><img src=\"data:image/png;base64,".concat(LOGO, "\" alt=\"\"><span class=\"vr\"></span><div class=\"wm\"><b>SHEEF</b><span>Restaurant</span></div></div>\n    <div class=\"welcome\"><small>Welcome back,</small><h1>Restaurant Manager! <span aria-hidden=\"true\">\uD83D\uDC4B</span></h1><p>Here\u2019s what\u2019s happening today.</p></div>\n    ").concat(needBackup ? "<div class=\"banner\"><p>".concat(last ? 'Last backup was ' + Math.floor((Date.now() - last) / DAY) + ' days ago.' : 'No backup yet.', " Data lives only on this phone.</p><button class=\"btn btn-sm\" data-act=\"backupNow\">Back up</button></div>") : '', "\n    <div class=\"kgrid\">\n      ").concat(kcard('linear-gradient(135deg,#252BFF,#4D6BFF)', svg('cart'), k.orders.v, 'Orders today', k.orders.d.txt, badgeCls(k.orders.d, 'blue')), "\n      ").concat(kcard('linear-gradient(135deg,#00D65A,#2FE58A)', '<b>KD</b>', fmt(k.revenue.v), 'Revenue (KWD)', k.revenue.d.txt, badgeCls(k.revenue.d, 'green')), "\n      ").concat(kcard('linear-gradient(135deg,#10BFC4,#35C7D9)', svg('receipt'), fmt(k.avg.v), 'Avg order (KWD)', k.avg.d.txt, badgeCls(k.avg.d, 'teal')), "\n      ").concat(kcard('#0F172A', svg('cloche'), k.pending.v, 'Pending orders', k.pending.txt, 'amber', 'goPending'), "\n    </div>\n    <p class=\"kcap\">Changes compare with yesterday. Revenue and average count completed orders only.</p>\n    <section class=\"card live\"><div class=\"lh\"><i></i><h3>Live Orders</h3><button class=\"va\" data-act=\"goPending\">View All ").concat(svg('chev'), "</button></div>\n      ").concat(liveList.length ? liveList.map(liveRow).join('') : "<div class=\"empty\" style=\"border:0;padding:20px 8px 12px\"><b>No live orders</b>Tap Add Order to record a sale.</div>", "</section>\n    <section class=\"card sales\"><div class=\"shead\"><span class=\"sico\">").concat(svg('chart'), "</span><h3>Sales Overview</h3><select class=\"rsel\" aria-label=\"Sales period\" data-change=\"homeRange\">").concat(ranges.map(function (_a) {
+    return "<div class=\"page\" data-keep=\"p-home\">\n    <div class=\"hhead\"><img src=\"data:image/png;base64,".concat(LOGO, "\" alt=\"\"><span class=\"vr\"></span><div class=\"wm\"><b>SHEEF</b><span>Restaurant</span></div></div>\n    <div class=\"welcome\"><small>Welcome back,</small><h1>Restaurant Manager! <span aria-hidden=\"true\">\uD83D\uDC4B</span></h1><p>Here\u2019s what\u2019s happening today.</p></div>\n    ").concat(storageBanner()).concat(needBackup ? "<div class=\"banner\"><p>".concat(last ? 'Last backup was ' + Math.floor((Date.now() - last) / DAY) + ' days ago.' : 'No backup yet.', " Data lives only on this phone.</p><button class=\"btn btn-sm\" data-act=\"backupNow\">Back up</button></div>") : '', "\n    <div class=\"kgrid\">\n      ").concat(kcard('linear-gradient(135deg,#252BFF,#4D6BFF)', svg('cart'), k.orders.v, 'Orders today', k.orders.d.txt, badgeCls(k.orders.d, 'blue')), "\n      ").concat(kcard('linear-gradient(135deg,#00D65A,#2FE58A)', '<b>KD</b>', fmt(k.revenue.v), 'Revenue (KWD)', k.revenue.d.txt, badgeCls(k.revenue.d, 'green')), "\n      ").concat(kcard('linear-gradient(135deg,#10BFC4,#35C7D9)', svg('receipt'), fmt(k.avg.v), 'Avg order (KWD)', k.avg.d.txt, badgeCls(k.avg.d, 'teal')), "\n      ").concat(kcard('#0F172A', svg('cloche'), k.pending.v, 'Pending orders', k.pending.txt, 'amber', 'goPending'), "\n    </div>\n    <p class=\"kcap\">Changes compare with yesterday. Revenue and average count completed orders only.</p>\n    <section class=\"card live\"><div class=\"lh\"><i></i><h3>Live Orders</h3><button class=\"va\" data-act=\"goPending\">View All ").concat(svg('chev'), "</button></div>\n      ").concat(liveList.length ? liveList.map(liveRow).join('') : "<div class=\"empty\" style=\"border:0;padding:20px 8px 12px\"><b>No live orders</b>Tap Add Order to record a sale.</div>", "</section>\n    <section class=\"card sales\"><div class=\"shead\"><span class=\"sico\">").concat(svg('chart'), "</span><h3>Sales Overview</h3><select class=\"rsel\" aria-label=\"Sales period\" data-change=\"homeRange\">").concat(ranges.map(function (_a) {
         var _b = __read(_a, 2), v = _b[0], l = _b[1];
         return "<option value=\"".concat(v, "\"").concat(S.homeRange === v ? ' selected' : '', ">").concat(l, "</option>");
     }).join(''), "</select></div>\n      <div class=\"sbig\"><b class=\"num\">").concat(fmt(ser.total), " <small>KWD</small></b><span class=\"dbadge ").concat(dl.cls, "\">").concat(dl.txt, "</span></div>\n      <p class=\"sub\">vs ").concat(ser.cmp, " \u00B7 completed orders</p>\n      ").concat(lineChart(ser.pts), "\n      <p class=\"readout\" id=\"chartinfo\" aria-live=\"polite\">").concat(ser.total ? 'Tap a point for its value' : 'No completed sales in this period yet', "</p></section>\n    <section class=\"card\"><div class=\"qh\">").concat(svg('bolt'), "<h3>Quick Actions</h3></div><div class=\"qa\">\n      <button class=\"qbtn qadd newbtn\" data-act=\"newOrder\"><span class=\"pl\">").concat(svg('plus'), "</span>Add Order</button>\n      <button class=\"qbtn qmenu\" data-act=\"openMenu\">").concat(svg('fork'), "Manage Menu</button></div></section>\n  </div>");
@@ -1111,7 +1170,7 @@ function viewAnalytics() {
 function viewMore() {
     var last = metaGet('lastBackupAt', 0);
     var nItems = S.items.length;
-    return "<div class=\"page\" data-keep=\"p-more\">\n    <div class=\"top\"><h1>More</h1></div>\n    <div class=\"card\"><h3>Menu</h3><p class=\"note\">".concat(nItems, " items in ").concat(S.cats.length, " categories. Prices changed here only affect new orders.</p>\n      <button class=\"btn btn-block\" data-act=\"openMenu\">Manage menu</button></div>\n    <div class=\"card\"><h3>Export to Excel (CSV)</h3><p class=\"note\">All data, regardless of the analytics filter.</p>\n      <div class=\"stack\"><button class=\"btn\" data-act=\"csvOrders\">All orders, one row per item</button><button class=\"btn\" data-act=\"csvDailyAll\">Daily sales summary (completed orders)</button></div></div>\n    <div class=\"card\"><h3>Backup and restore</h3>\n      <p class=\"note\">Orders and menu are stored in this phone's browser only. Back up regularly and keep the file somewhere safe (WhatsApp to yourself, Google Drive, email).<br><b>Last backup:</b> ").concat(last ? fDay(last) + ', ' + fTime(last) : 'never', "</p>\n      <div class=\"stack\"><button class=\"btn btn-primary\" data-act=\"backupNow\">").concat(NO_DL ? 'Show backup text (copy)' : 'Download backup file', "</button><button class=\"btn\" data-act=\"pickRestore\">").concat(NO_DL ? 'Restore from pasted text' : 'Restore from backup file', "</button></div>\n      <input id=\"restoreFile\" type=\"file\" accept=\".json,application/json\" hidden></div>\n    <p class=\"sub\" style=\"text-align:center\">Sheef \u00B7 ").concat(S.orders.length, " orders stored \u00B7 works offline</p>\n  </div>");
+    return "<div class=\"page\" data-keep=\"p-more\">\n    <div class=\"top\"><h1>More</h1></div>\n    ".concat(storageBanner(), "\n    <div class=\"card\"><h3>Menu</h3><p class=\"note\">").concat(nItems, " items in ").concat(S.cats.length, " categories. Prices changed here only affect new orders.</p>\n      <button class=\"btn btn-block\" data-act=\"openMenu\">Manage menu</button></div>\n    <div class=\"card\"><h3>Export to Excel (CSV)</h3><p class=\"note\">All data, regardless of the analytics filter.</p>\n      <div class=\"stack\"><button class=\"btn\" data-act=\"csvOrders\">All orders, one row per item</button><button class=\"btn\" data-act=\"csvDailyAll\">Daily sales summary (completed orders)</button></div></div>\n    <div class=\"card\"><h3>Backup and restore</h3>\n      <p class=\"note\">Orders and menu are stored in this phone's browser only. Back up regularly and keep the file somewhere safe (WhatsApp to yourself, Google Drive, email).<br><b>Last backup:</b> ").concat(last ? fDay(last) + ', ' + fTime(last) : 'never', "</p>\n      <div class=\"stack\"><button class=\"btn btn-primary\" data-act=\"backupNow\">").concat(NO_DL ? 'Show backup text (copy)' : 'Download backup file', "</button><button class=\"btn\" data-act=\"pickRestore\">").concat(NO_DL ? 'Restore from pasted text' : 'Restore from backup file', "</button></div>\n      <input id=\"restoreFile\" type=\"file\" accept=\".json,application/json\" hidden></div>\n    <div class=\"card\"><h3>Sample data (for testing)</h3>\n      <p class=\"note\">Adds about 40 made-up orders over the last 7 days so you can try Home, Orders and Analytics. They are marked <b>Sample</b>. Remove them before real use; real orders are never touched.<br><b>Sample orders now:</b> ").concat(S.orders.filter(function (o) { return o.demo; }).length, "</p>\n      <div class=\"stack\"><button class=\"btn\" data-act=\"addSample\">Add sample orders</button><button class=\"btn btn-danger\" data-act=\"removeSample\">Remove sample orders</button></div></div>\n    <p class=\"sub\" style=\"text-align:center\">Sheef \u00B7 ").concat(S.orders.length, " orders stored \u00B7 works offline</p>\n  </div>");
 }
 /* --- layers --- */
 function viewLayer(L) {
@@ -1895,6 +1954,93 @@ var A = {
     /* more */
     openMenu: function () { pushLayer('menu'); },
     backupNow: function () { backupNow(); },
+    addSample: function () {
+        return __awaiter(this, void 0, void 0, function () {
+            var items, seed, rnd, pick, day0, now, made, d, n, k, hr, ts, lines, nl, j, it, pr, qty, variant, i, m, isToday, status_1;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        items = S.items.filter(function (i) { return !i.hidden && i.prices.length; });
+                        if (!items.length) {
+                            toast('No menu items to use');
+                            return [2 /*return*/];
+                        }
+                        seed = 12345;
+                        rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+                        pick = function (a) { return a[Math.floor(rnd() * a.length)]; };
+                        day0 = startOfDay(Date.now()), now = Date.now(), made = [];
+                        for (d = 6; d >= 0; d--) {
+                            n = 4 + Math.floor(rnd() * 4) + (d === 0 ? 0 : 1);
+                            for (k = 0; k < n; k++) {
+                                hr = pick([8, 9, 10, 12, 13, 13, 14, 19, 20, 20, 21]);
+                                ts = day0 - d * DAY + hr * 3600000 + Math.floor(rnd() * 3600000);
+                                if (ts > now - 60000)
+                                    ts = now - 60000 - Math.floor(rnd() * 3600000);
+                                lines = [], nl = 1 + Math.floor(rnd() * 3);
+                                for (j = 0; j < nl; j++) {
+                                    it = pick(items), pr = pick(it.prices), qty = 1 + Math.floor(rnd() * 3);
+                                    variant = pr.label || (it.prices.length > 1 ? fmt(pr.mils) : '');
+                                    lines.push({ itemId: it.id, name: it.name, variant: variant, unitMils: pr.mils, qty: qty, totalMils: pr.mils * qty });
+                                }
+                                made.push({ ts: ts, lines: lines });
+                            }
+                        }
+                        made.sort(function (a, b) { return a.ts - b.ts; });
+                        i = 0;
+                        _a.label = 1;
+                    case 1:
+                        if (!(i < made.length)) return [3 /*break*/, 4];
+                        m = made[i], isToday = m.ts >= day0;
+                        status_1 = (isToday && i >= made.length - 2) ? 'pending' : (i % 17 === 5 ? 'cancelled' : 'completed');
+                        return [4 /*yield*/, dbCreateOrder({ id: uid(), no: 0, demo: true, type: rnd() < 0.7 ? 'dine-in' : 'takeaway', payment: rnd() < 0.6 ? 'cash' : 'credit', status: status_1,
+                                createdAt: m.ts, updatedAt: m.ts, completedAt: status_1 === 'completed' ? m.ts + 900000 : null, cancelledAt: status_1 === 'cancelled' ? m.ts + 300000 : null,
+                                lines: m.lines, totalMils: m.lines.reduce(function (s, l) { return s + l.totalMils; }, 0) })];
+                    case 2:
+                        _a.sent();
+                        _a.label = 3;
+                    case 3:
+                        i++;
+                        return [3 /*break*/, 1];
+                    case 4: return [4 /*yield*/, loadAll()];
+                    case 5:
+                        _a.sent();
+                        render();
+                        toast(made.length + ' sample orders added');
+                        return [2 /*return*/];
+                }
+            });
+        });
+    },
+    removeSample: function () {
+        return __awaiter(this, void 0, void 0, function () {
+            var n, yes, ids;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        n = S.orders.filter(function (o) { return o.demo; }).length;
+                        if (!n) {
+                            toast('No sample orders');
+                            return [2 /*return*/];
+                        }
+                        return [4 /*yield*/, confirmDlg({ title: 'Remove ' + n + ' sample orders?', msg: 'Only orders marked Sample are removed. Real orders stay.', ok: 'Remove', danger: true })];
+                    case 1:
+                        yes = _a.sent();
+                        if (!yes)
+                            return [2 /*return*/];
+                        ids = S.orders.filter(function (o) { return o.demo; }).map(function (o) { return o.id; });
+                        return [4 /*yield*/, tx(['orders'], 'readwrite', function (t) { ids.forEach(function (id) { return t.objectStore('orders').delete(id); }); })];
+                    case 2:
+                        _a.sent();
+                        return [4 /*yield*/, loadAll()];
+                    case 3:
+                        _a.sent();
+                        render();
+                        toast(n + ' sample orders removed');
+                        return [2 /*return*/];
+                }
+            });
+        });
+    },
     pickRestore: function () { if (NO_DL)
         pushLayer('pasteRestore');
     else
@@ -2027,30 +2173,77 @@ window.addEventListener('unhandledrejection', function (e) { return toast('Error
 setInterval(function () { if ((S.tab === 'orders' || S.tab === 'home') && !layers.length && !document.activeElement.matches('input,select'))
     render(); }, 30000);
 /* ===== Start ===== */
+var storesOk = function (d) { return STORES.every(function (n) { return d.objectStoreNames.contains(n); }); };
+var delDB = function () { return new Promise(function (res) { try {
+    var r = indexedDB.deleteDatabase('sheef');
+    r.onsuccess = r.onerror = r.onblocked = function () { return res(); };
+}
+catch (e) {
+    res();
+} }); };
+function initIDB() {
+    return __awaiter(this, void 0, void 0, function () {
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0: return [4 /*yield*/, openDB()];
+                case 1:
+                    db = _a.sent();
+                    if (!!storesOk(db)) return [3 /*break*/, 4];
+                    db.close();
+                    return [4 /*yield*/, delDB()];
+                case 2:
+                    _a.sent();
+                    return [4 /*yield*/, openDB()];
+                case 3:
+                    db = _a.sent();
+                    if (!storesOk(db))
+                        throw new Error('Database is missing its tables');
+                    _a.label = 4;
+                case 4: return [4 /*yield*/, loadAll()];
+                case 5:
+                    _a.sent();
+                    return [2 /*return*/];
+            }
+        });
+    });
+}
 (function init() {
     return __awaiter(this, void 0, void 0, function () {
-        var e_9;
+        var e_9, e2_1;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
-                    _a.trys.push([0, 4, , 5]);
-                    return [4 /*yield*/, openDB()];
+                    _a.trys.push([0, 3, , 9]);
+                    return [4 /*yield*/, initIDB()];
                 case 1:
-                    db = _a.sent();
-                    return [4 /*yield*/, loadAll()];
-                case 2:
                     _a.sent();
                     return [4 /*yield*/, seedIfNeeded()];
-                case 3:
+                case 2:
                     _a.sent();
                     if (navigator.storage && navigator.storage.persist)
                         navigator.storage.persist().catch(function () { });
-                    return [3 /*break*/, 5];
-                case 4:
+                    return [3 /*break*/, 9];
+                case 3:
                     e_9 = _a.sent();
-                    $('#app').innerHTML = "<div class=\"page\"><h1>Sheef</h1><div class=\"card\" style=\"margin-top:16px\"><h3>Storage is not available</h3><p class=\"note\">This browser cannot store data (private/incognito mode or storage blocked). Open Sheef in a normal Chrome tab.<br><br>".concat(esc(e_9.message), "</p></div></div>");
-                    return [2 /*return*/];
+                    S.idbError = (e_9 && e_9.message) || String(e_9);
+                    _a.label = 4;
+                case 4:
+                    _a.trys.push([4, 7, , 8]);
+                    FALLBACK = true;
+                    fbLoad();
+                    return [4 /*yield*/, loadAll()];
                 case 5:
+                    _a.sent();
+                    return [4 /*yield*/, seedIfNeeded()];
+                case 6:
+                    _a.sent();
+                    return [3 /*break*/, 8];
+                case 7:
+                    e2_1 = _a.sent();
+                    $('#app').innerHTML = '<div class="page"><h1>Sheef</h1><div class="card" style="margin-top:16px"><h3>Storage is not available</h3><p class="note">This browser cannot store data at all. ' + esc(S.idbError) + '</p></div></div>';
+                    return [2 /*return*/];
+                case 8: return [3 /*break*/, 9];
+                case 9:
                     render();
                     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost'))
                         navigator.serviceWorker.register('sw.js').catch(function () { });
