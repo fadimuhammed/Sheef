@@ -413,6 +413,18 @@ html,body,#app{background:#F2F5F7}
   .builder .list>.irow{width:calc(50% - 12px);margin:8px 6px 0;box-sizing:border-box}
   .builder .list>.empty{width:100%}
 }
+
+/* ---- V4: keep taps away from the iOS bottom-edge gesture zone, no overlay on the scroller ---- */
+.nav{position:relative;left:auto;right:auto;bottom:auto;flex:none;height:auto;box-sizing:border-box;padding-bottom:24px;z-index:10}
+.nav button{min-height:56px}
+.page{padding-bottom:20px}
+.sheet{padding-bottom:26px}
+.cartbar{padding-bottom:26px}
+.toast{bottom:110px}
+/* instant pressed feedback */
+.nav button:active,.chip:active,.seg button:active,.irow .step button:active{background:#DDE3FF}
+.btn:active{opacity:.75}
+.btn-primary:active,.btn-ok:active,.btn-danger-solid:active{opacity:.8}
 @media (max-width:350px){.kgrid{-webkit-flex-wrap:wrap;flex-wrap:wrap}.kgrid>*{min-width:calc(50% - 4px);margin-bottom:8px}}
 </style>
 </head>
@@ -1513,13 +1525,20 @@ function addToDraft(itemId, idx, delta) {
 }
 function confirmOrder() {
     return __awaiter(this, void 0, void 0, function () {
-        var d, lines, totalMils, now, o, old, o, e_3;
+        var d, cbtn, lines, totalMils, now, o, old, o, e_3;
         return __generator(this, function (_a) {
             switch (_a.label) {
                 case 0:
                     d = S.draft;
                     if (!d || !d.lines.length || !d.payment)
                         return [2 /*return*/];
+                    cbtn = document.querySelector('[data-act="confirmOrder"]');
+                    if (cbtn) {
+                        if (cbtn.disabled)
+                            return [2 /*return*/];
+                        cbtn.disabled = true;
+                        cbtn.textContent = 'Saving…';
+                    }
                     lines = d.lines.map(function (l) { return ({ itemId: l.itemId, name: l.name, variant: l.variant || null, unitMils: l.unitMils, qty: l.qty, totalMils: l.unitMils * l.qty }); });
                     totalMils = lines.reduce(function (s, l) { return s + l.totalMils; }, 0);
                     now = Date.now();
@@ -1547,6 +1566,7 @@ function confirmOrder() {
                 case 6:
                     e_3 = _a.sent();
                     toast('Could not save order: ' + e_3.message);
+                    render();
                     return [2 /*return*/];
                 case 7:
                     S.draft = null;
@@ -2290,6 +2310,8 @@ function initIDB() {
         });
     });
 })();
+/* iOS only shows :active styles when a touch listener exists */
+document.addEventListener('touchstart', function () { }, true);
 
 </script>
 </body>
