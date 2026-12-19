@@ -354,6 +354,9 @@ html{-webkit-text-size-adjust:100%}
 .qh>*+*{margin-left:8px}
 .qbtn>*+*{margin-left:8px}
 
+/* ---- no accidental text selection / copy-paste bubble when tapping the UI (iOS) ---- */
+html,body,#app,button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,.selectable{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 /* ---- old Safari fallbacks: grid -> flex ---- */
 .nav{display:-webkit-flex;display:flex}
 .nav button{-webkit-flex:1;flex:1;margin-left:0!important}
